@@ -16,4 +16,10 @@ object ApiClient {
     val comments: CommentsService by lazy {
         retrofit.create(CommentsService::class.java)
     }
+    val users: UsersService by lazy {
+        retrofit.create(UsersService::class.java)
+    }
+    val todos: TodosService by lazy {
+        retrofit.create(TodosService::class.java)
+    }
 }

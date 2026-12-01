@@ -11,6 +11,10 @@ sealed interface Destination {
     data object Comments : Destination
 
     @Serializable
+    data object Users : Destination
+    @Serializable
+    data object Todos : Destination
+    @Serializable
     data object CommentsByPost : Destination
 
     @Serializable
