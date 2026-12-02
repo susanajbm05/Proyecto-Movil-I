@@ -11,6 +11,10 @@ import com.example.dummyjsonapp.ui.screens.CommentsByPostScreen
 import com.example.dummyjsonapp.ui.screens.CommentsScreen
 import com.example.dummyjsonapp.ui.screens.HomeScreen
 import com.example.dummyjsonapp.ui.screens.AuthScreen
+import com.example.dummyjsonapp.ui.screens.PostDetailScreen
+import com.example.dummyjsonapp.ui.screens.PostsScreen
+import com.example.dummyjsonapp.ui.screens.RecipeDetailScreen
+import com.example.dummyjsonapp.ui.screens.RecipesScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -20,7 +24,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         composable<Destination.Home> {
             HomeScreen(
                 onOpenComments = { navController.navigate(Destination.Comments) },
-                onOpenAuth = { navController.navigate(Destination.Auth) }
+                onOpenAuth = { navController.navigate(Destination.Auth) },
+                onOpenPosts = { navController.navigate(Destination.Posts) },
+                onOpenRecipes = { navController.navigate(Destination.Recipes) }
             )
         }
 
@@ -47,6 +53,34 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             val route = entry.toRoute<Destination.CommentDetail>()
             CommentDetailScreen(
                 commentId = route.commentId,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Destination.Posts> {
+            PostsScreen(
+                onOpenDetail = { id -> navController.navigate(Destination.PostDetail(id)) },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Destination.PostDetail> { entry ->
+            PostDetailScreen(
+                postId = entry.toRoute<Destination.PostDetail>().postId,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Destination.Recipes> {
+            RecipesScreen(
+                onOpenDetail = { id -> navController.navigate(Destination.RecipeDetail(id)) },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Destination.RecipeDetail> { entry ->
+            RecipeDetailScreen(
+                recipeId = entry.toRoute<Destination.RecipeDetail>().recipeId,
                 onBack = { navController.popBackStack() }
             )
         }

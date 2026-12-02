@@ -18,8 +18,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+
 @Composable
-fun HomeScreen(onOpenComments: () -> Unit, onOpenAuth: () -> Unit) {
+fun HomeScreen(
+    onOpenComments: () -> Unit,
+    onOpenAuth: () -> Unit,
+    onOpenPosts: () -> Unit,
+    onOpenRecipes: () -> Unit
+) {
     val vino = Color(0xFF641A32)
     val crema = Color(0xFFFFF8EF)
 
@@ -59,6 +65,20 @@ fun HomeScreen(onOpenComments: () -> Unit, onOpenAuth: () -> Unit) {
                 descripcion = "Consulta comentarios y búscalos por publicación",
                 fondo = Color.White,
                 onClick = onOpenComments
+            )
+
+            AccesoInicio(
+                titulo = "Publicaciones",
+                descripcion = "Explora las publicaciones",
+                fondo = Color.White,
+                onClick = onOpenPosts
+            )
+
+            AccesoInicio(
+                titulo = "Recetas",
+                descripcion = "Consulta recetas e ingredientes",
+                fondo = Color.White,
+                onClick = onOpenRecipes
             )
         }
     }
