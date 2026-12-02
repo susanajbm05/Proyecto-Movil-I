@@ -8,6 +8,9 @@ sealed interface Destination {
     data object Home : Destination
 
     @Serializable
+    data object Auth : Destination
+
+    @Serializable
     data object Comments : Destination
 
     @Serializable

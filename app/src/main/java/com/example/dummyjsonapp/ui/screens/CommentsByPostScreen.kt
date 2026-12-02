@@ -1,26 +1,20 @@
 package com.example.dummyjsonapp.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.dummyjsonapp.data.remote.ApiClient
 
 @Composable
@@ -29,37 +23,97 @@ fun CommentsByPostScreen(onOpenDetail: (Int) -> Unit, onBack: () -> Unit) {
     var selectedPost by rememberSaveable { mutableStateOf<Int?>(null) }
     var invalidId by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val shape = RoundedCornerShape(14.dp)
+
     Column(
-        Modifier.fillMaxSize().imePadding().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CremaComentarios)
+            .imePadding()
     ) {
-        TextButton(onClick = onBack) { Text("Volver") }
-        Text("Comentarios por publicación", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = input,
-            onValueChange = { value ->
-                input = value
-                invalidId = false
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("ID de la publicación") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            isError = invalidId,
-            singleLine = true
-        )
-        Button(onClick = {
-            val id = input.trim().toIntOrNull()
-            invalidId = id == null || id <= 0
-            if (id != null && id > 0) {
-                selectedPost = id
-                focus.clearFocus()
+        EncabezadoComentarios("Por publicación", onBack)
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.outlinedCardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, BordeComentarios)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = {
+                            input = it
+                            invalidId = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("ID de la publicación") },
+                        singleLine = true,
+                        isError = invalidId,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = shape,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = VinoComentarios,
+                            unfocusedBorderColor = BordeComentarios,
+                            focusedLabelColor = VinoComentarios,
+                            focusedTextColor = TextoComentarios,
+                            unfocusedTextColor = TextoComentarios,
+                            cursorColor = VinoComentarios
+                        )
+                    )
+
+                    if (invalidId) {
+                        Text(
+                            "Escribe un número entero mayor que cero.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            val id = input.trim().toIntOrNull()
+                            invalidId = id == null || id <= 0
+                            if (id != null && id > 0) {
+                                selectedPost = id
+                                focus.clearFocus()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        shape = shape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = VinoComentarios,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("Buscar")
+                    }
+                }
             }
-        }) { Text("Buscar") }
-        if (invalidId) Text("Escribe un número entero mayor que cero.")
-        selectedPost?.let { postId ->
-            Text("Publicación #$postId", style = MaterialTheme.typography.titleMedium)
-            RemoteData(key = postId, load = { ApiClient.comments.getCommentsByPost(postId).comments }) {
-                CommentList(it, onOpenDetail)
+
+            selectedPost?.let { postId ->
+                Text(
+                    text = "Publicación #$postId",
+                    color = VinoComentarios,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 23.sp
+                )
+                RemoteData(
+                    key = postId,
+                    load = { ApiClient.comments.getCommentsByPost(postId).comments }
+                ) { comments ->
+                    CommentList(comments, onOpenDetail)
+                }
             }
         }
     }

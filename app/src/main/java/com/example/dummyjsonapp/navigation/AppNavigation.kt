@@ -10,6 +10,7 @@ import com.example.dummyjsonapp.ui.screens.CommentDetailScreen
 import com.example.dummyjsonapp.ui.screens.CommentsByPostScreen
 import com.example.dummyjsonapp.ui.screens.CommentsScreen
 import com.example.dummyjsonapp.ui.screens.HomeScreen
+import com.example.dummyjsonapp.ui.screens.AuthScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -18,8 +19,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     NavHost(navController, startDestination = Destination.Home, modifier = modifier) {
         composable<Destination.Home> {
             HomeScreen(
-                onOpenComments = { navController.navigate(Destination.Comments) }
+                onOpenComments = { navController.navigate(Destination.Comments) },
+                onOpenAuth = { navController.navigate(Destination.Auth) }
             )
+        }
+
+        composable<Destination.Auth> {
+            AuthScreen(onBack = { navController.popBackStack() })
         }
 
         composable<Destination.Comments> {
