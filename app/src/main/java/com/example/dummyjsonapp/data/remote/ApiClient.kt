@@ -16,4 +16,16 @@ object ApiClient {
     val comments: CommentsService by lazy {
         retrofit.create(CommentsService::class.java)
     }
+
+    val auth: AuthService by lazy {
+        retrofit.create(AuthService::class.java)
+    }
+
+    val posts: PostsService by lazy {
+        retrofit.create(PostsService::class.java)
+    }
+
+    val recipes: RecipesService by lazy {
+        retrofit.create(RecipesService::class.java)
+    }
 }
