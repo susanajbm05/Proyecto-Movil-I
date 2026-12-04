@@ -28,4 +28,10 @@ sealed interface Destination {
 
     @Serializable
     data class CommentDetail(val commentId: Int) : Destination
+
+    @Serializable
+    data object Quotes : Destination
+
+    @Serializable
+    data class QuoteDetail(val quoteId: Int) : Destination
 }

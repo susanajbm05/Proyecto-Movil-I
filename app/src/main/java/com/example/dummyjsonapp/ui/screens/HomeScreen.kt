@@ -18,13 +18,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @Composable
 fun HomeScreen(
     onOpenComments: () -> Unit,
     onOpenAuth: () -> Unit,
     onOpenPosts: () -> Unit,
-    onOpenRecipes: () -> Unit
+    onOpenRecipes: () -> Unit,
+    onOpenQuotes: () -> Unit
 ) {
     val vino = Color(0xFF641A32)
     val crema = Color(0xFFFFF8EF)
@@ -80,6 +80,13 @@ fun HomeScreen(
                 fondo = Color.White,
                 onClick = onOpenRecipes
             )
+
+            AccesoInicio(
+                titulo = "Frases de belleza",
+                descripcion = "Explora las frases de inspiración",
+                fondo = Color.White,
+                onClick = onOpenQuotes
+            )
         }
     }
 }
@@ -109,8 +116,17 @@ private fun AccesoInicio(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(titulo, color = vino, fontFamily = FontFamily.Serif, fontSize = 23.sp)
-                Text(descripcion, color = Color(0xFF654B54), fontSize = 14.sp)
+                Text(
+                    text = titulo,
+                    color = vino,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 23.sp
+                )
+                Text(
+                    text = descripcion,
+                    color = Color(0xFF654B54),
+                    fontSize = 14.sp
+                )
             }
 
             Text(
