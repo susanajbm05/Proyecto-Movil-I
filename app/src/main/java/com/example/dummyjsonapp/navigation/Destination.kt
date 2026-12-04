@@ -32,6 +32,12 @@ sealed interface Destination {
     @Serializable
     data object Quotes : Destination
 
+
+    @Serializable
+    data object Products : Destination
+
+    @Serializable
+    data object Carts : Destination
     @Serializable
     data class QuoteDetail(val quoteId: Int) : Destination
 }

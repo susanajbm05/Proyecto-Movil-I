@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -52,6 +53,31 @@ fun DummyJSONAppTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = Typography,
+        content = content
+    )
+}
+
+private val BeautyLightColorScheme = lightColorScheme(
+    primary = Color(0xFF64162B),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF8E1E6),
+    onPrimaryContainer = Color(0xFF531022),
+    secondary = GoldAccent,
+    onSecondary = Color(0xFF2B1A20),
+    background = CreamBackground,
+    onBackground = Color(0xFF2B1A20),
+    surface = Color(0xFFFFFDFB),
+    onSurface = Color(0xFF2B1A20),
+    surfaceVariant = Color(0xFFF8E1E6),
+    onSurfaceVariant = Color(0xFF4A3B40),
+    outline = CardBorder
+)
+
+@Composable
+fun BeautyShopTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = BeautyLightColorScheme,
         typography = Typography,
         content = content
     )

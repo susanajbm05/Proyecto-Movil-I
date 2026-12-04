@@ -24,7 +24,9 @@ fun HomeScreen(
     onOpenAuth: () -> Unit,
     onOpenPosts: () -> Unit,
     onOpenRecipes: () -> Unit,
-    onOpenQuotes: () -> Unit
+    onOpenQuotes: () -> Unit,
+    onOpenProducts: () -> Unit,
+    onOpenCart: () -> Unit
 ) {
     val vino = Color(0xFF641A32)
     val crema = Color(0xFFFFF8EF)
@@ -53,6 +55,21 @@ fun HomeScreen(
             modifier = Modifier.padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            AccesoInicio(
+                titulo = "Productos",
+                descripcion = "Explora el catálogo de belleza",
+                fondo = Color.White,
+                onClick = onOpenProducts
+            )
+
+            AccesoInicio(
+                titulo = "Carrito",
+                descripcion = "Revisa los productos que agregaste",
+                fondo = Color.White,
+                onClick = onOpenCart
+            )
+
+
             AccesoInicio(
                 titulo = "Iniciar sesión",
                 descripcion = "Entra con tu cuenta de DummyJSON",
