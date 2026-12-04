@@ -17,10 +17,19 @@ import com.example.dummyjsonapp.ui.screens.QuoteDetailScreen
 import com.example.dummyjsonapp.ui.screens.QuotesScreen
 import com.example.dummyjsonapp.ui.screens.RecipeDetailScreen
 import com.example.dummyjsonapp.ui.screens.RecipesScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.dummyjsonapp.ui.screens.CartItemUi
+import com.example.dummyjsonapp.ui.screens.CartsScreen
+import com.example.dummyjsonapp.ui.screens.ProductsScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    var cartItems by remember { mutableStateOf<List<CartItemUi>>(emptyList()) }
+    val cartCount = cartItems.sumOf { it.quantity }
 
     NavHost(
         navController = navController,
@@ -33,7 +42,67 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 onOpenAuth = { navController.navigate(Destination.Auth) },
                 onOpenPosts = { navController.navigate(Destination.Posts) },
                 onOpenRecipes = { navController.navigate(Destination.Recipes) },
-                onOpenQuotes = { navController.navigate(Destination.Quotes) }
+                onOpenQuotes = { navController.navigate(Destination.Quotes) },
+                onOpenProducts = { navController.navigate(Destination.Products) },
+                onOpenCart = { navController.navigate(Destination.Carts) }
+            )
+        }
+
+        composable<Destination.Products> {
+            ProductsScreen(
+                cartCount = cartCount,
+                onBack = { navController.popBackStack() },
+                onOpenCart = { navController.navigate(Destination.Carts) },
+                onAddToCart = { product ->
+                    val existing = cartItems.find { it.id == product.id }
+
+                    cartItems = if (existing != null) {
+                        cartItems.map { item ->
+                            if (item.id == product.id) {
+                                item.copy(quantity = item.quantity + 1)
+                            } else {
+                                item
+                            }
+                        }
+                    } else {
+                        cartItems + CartItemUi(
+                            id = product.id,
+                            name = product.name,
+                            subtitle = product.category,
+                            price = product.price,
+                            quantity = 1,
+                            imageRes = product.imageRes
+                        )
+                    }
+                }
+            )
+        }
+
+        composable<Destination.Carts> {
+            CartsScreen(
+                items = cartItems,
+                onIncreaseQuantity = { id ->
+                    cartItems = cartItems.map { item ->
+                        if (item.id == id) item.copy(quantity = item.quantity + 1) else item
+                    }
+                },
+                onDecreaseQuantity = { id ->
+                    cartItems = cartItems.mapNotNull { item ->
+                        when {
+                            item.id != id -> item
+                            item.quantity > 1 -> item.copy(quantity = item.quantity - 1)
+                            else -> null
+                        }
+                    }
+                },
+                onRemoveItem = { id ->
+                    cartItems = cartItems.filterNot { it.id == id }
+                },
+                onBackClick = { navController.popBackStack() },
+                onCheckoutClick = {
+                    cartItems = emptyList()
+                    navController.popBackStack()
+                }
             )
         }
 
