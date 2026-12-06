@@ -25,12 +25,55 @@ import com.example.dummyjsonapp.ui.screens.QuotesScreen
 import com.example.dummyjsonapp.ui.screens.RecipeDetailScreen
 import com.example.dummyjsonapp.ui.screens.RecipesScreen
 import com.example.dummyjsonapp.ui.theme.BeautyShopTheme
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.dummyjsonapp.ui.screens.CheckoutScreen
+import com.example.dummyjsonapp.ui.screens.ContenidoBellezaScreen
+import com.example.dummyjsonapp.ui.screens.DetalleContenidoBellezaScreen
+import com.example.dummyjsonapp.ui.screens.guiasBelleza
+import com.example.dummyjsonapp.ui.screens.novedadesBelleza
+import androidx.navigation.toRoute
+import com.example.dummyjsonapp.ui.screens.beautyProducts
+import com.example.dummyjsonapp.ui.theme.BeautyShopTheme
+import com.example.dummyjsonapp.ui.screens.BeautyProductItem
+import com.example.dummyjsonapp.ui.screens.ProductDetailScreen
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     var cartItems by remember { mutableStateOf<List<CartItemUi>>(emptyList()) }
     val cartCount = cartItems.sumOf { it.quantity }
+    var customerName by rememberSaveable { mutableStateOf<String?>(null) }
+
+
+    fun addToCart(product: BeautyProductItem) {
+        cartItems = if (cartItems.any { it.id == product.id }) {
+            cartItems.map { item ->
+                if (item.id == product.id) {
+                    item.copy(quantity = item.quantity + 1)
+                } else {
+                    item
+                }
+            }
+        } else {
+            cartItems + CartItemUi(
+                id = product.id,
+                name = product.name,
+                subtitle = product.category,
+                price = product.price,
+                quantity = 1,
+                imageRes = product.imageRes
+            )
+        }
+    }
+
 
     NavHost(
         navController = navController,
@@ -39,8 +82,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     ) {
         composable<Destination.Home> {
             HomeScreen(
-                onOpenComments = { navController.navigate(Destination.Comments) },
-                onOpenAuth = { navController.navigate(Destination.Auth) },
                 onOpenPosts = { navController.navigate(Destination.Posts) },
                 onOpenRecipes = { navController.navigate(Destination.Recipes) },
                 onOpenQuotes = { navController.navigate(Destination.Quotes) },
@@ -55,6 +96,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     cartCount = cartCount,
                     onBack = { navController.popBackStack() },
                     onOpenCart = { navController.navigate(Destination.Carts) },
+                    onOpenAccount = { navController.navigate(Destination.Auth()) },
+                    onOpenDetail = { id -> navController.navigate(Destination.ProductDetail(id)) },
                     onAddToCart = { product ->
                         val existing = cartItems.find { it.id == product.id }
 
@@ -81,6 +124,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
 
+        composable<Destination.ProductDetail> { entry ->
+            val productId = entry.toRoute<Destination.ProductDetail>().productId
+
+            BeautyShopTheme {
+                ProductDetailScreen(
+                    product = beautyProducts.find { it.id == productId },
+                    onBack = { navController.popBackStack() },
+                    onOpenCart = { navController.navigate(Destination.Carts) },
+                    onAddToCart = ::addToCart
+                )
+            }
+        }
+
         composable<Destination.Carts> {
             BeautyShopTheme {
                 CartsScreen(
@@ -103,16 +159,70 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         cartItems = cartItems.filterNot { it.id == id }
                     },
                     onBackClick = { navController.popBackStack() },
+
                     onCheckoutClick = {
-                        cartItems = emptyList()
-                        navController.popBackStack()
+                        navController.navigate(Destination.Checkout)
                     }
                 )
             }
         }
 
-        composable<Destination.Auth> {
-            AuthScreen(onBack = { navController.popBackStack() })
+        composable<Destination.Auth> { entry ->
+            val route = entry.toRoute<Destination.Auth>()
+
+            AuthScreen(
+                onBack = { navController.popBackStack() },
+                forCheckout = route.forCheckout,
+                onSignedIn = { name ->
+                    customerName = name
+                    navController.popBackStack()
+
+                    if (route.forCheckout) {
+                        navController.navigate(Destination.Checkout)
+                    }
+                }
+            )
+        }
+
+        composable<Destination.Checkout> {
+            BeautyShopTheme {
+                CheckoutScreen(
+                    customerName = customerName.orEmpty(),
+                    items = cartItems,
+                    onBack = { navController.popBackStack() },
+                    onConfirm = {
+                        if (cartItems.isNotEmpty()) {
+                            navController.navigate(Destination.OrderConfirmed) {
+                                popUpTo<Destination.Carts> { inclusive = true }
+                            }
+                            cartItems = emptyList()
+                        }
+                    }
+                )
+            }
+        }
+
+        composable<Destination.OrderConfirmed> {
+            BeautyShopTheme {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "Pedido confirmado",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Button(onClick = {
+                        navController.navigate(Destination.Products) {
+                            popUpTo(navController.graph.startDestinationId)
+                            launchSingleTop = true
+                        }
+                    }) {
+                        Text("Volver al catálogo")
+                    }
+                }
+            }
         }
 
         composable<Destination.Comments> {
@@ -138,32 +248,54 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable<Destination.Posts> {
-            PostsScreen(
-                onOpenDetail = { id -> navController.navigate(Destination.PostDetail(id)) },
+            ContenidoBellezaScreen(
+                titulo = "Novedades",
+                entradas = novedadesBelleza,
+                onOpenDetail = { id ->
+                    navController.navigate(Destination.PostDetail(id))
+                },
                 onBack = { navController.popBackStack() }
             )
         }
 
         composable<Destination.PostDetail> { entry ->
-            PostDetailScreen(
-                postId = entry.toRoute<Destination.PostDetail>().postId,
+            val id = entry.toRoute<Destination.PostDetail>().postId
+
+            DetalleContenidoBellezaScreen(
+                titulo = "Novedades",
+                entrada = novedadesBelleza.find { it.id == id },
+                onOpenProduct = { productId ->
+                    navController.navigate(Destination.ProductDetail(productId))
+                },
                 onBack = { navController.popBackStack() }
             )
         }
 
+
         composable<Destination.Recipes> {
-            RecipesScreen(
-                onOpenDetail = { id -> navController.navigate(Destination.RecipeDetail(id)) },
+            ContenidoBellezaScreen(
+                titulo = "Guías de belleza",
+                entradas = guiasBelleza,
+                onOpenDetail = { id ->
+                    navController.navigate(Destination.RecipeDetail(id))
+                },
                 onBack = { navController.popBackStack() }
             )
         }
 
         composable<Destination.RecipeDetail> { entry ->
-            RecipeDetailScreen(
-                recipeId = entry.toRoute<Destination.RecipeDetail>().recipeId,
+            val id = entry.toRoute<Destination.RecipeDetail>().recipeId
+
+            DetalleContenidoBellezaScreen(
+                titulo = "Guías de belleza",
+                entrada = guiasBelleza.find { it.id == id },
+                onOpenProduct = { productId ->
+                    navController.navigate(Destination.ProductDetail(productId))
+                },
                 onBack = { navController.popBackStack() }
             )
         }
+
 
         composable<Destination.Quotes> {
             QuotesScreen(
@@ -180,3 +312,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
     }
 }
+
+
+

@@ -3,33 +3,14 @@ package com.example.dummyjsonapp.ui.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -54,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.example.dummyjsonapp.R
 import com.example.dummyjsonapp.data.remote.ApiClient
 import com.example.dummyjsonapp.data.remote.LoginRequest
+import com.example.dummyjsonapp.data.remote.RegisterRequest
 import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -65,7 +47,14 @@ private val RosaBorde = Color(0xFFA66E7E)
 private val Texto = Color(0xFF34272B)
 
 @Composable
-fun AuthScreen(onBack: () -> Unit) {
+fun AuthScreen(
+    onBack: () -> Unit,
+    onSignedIn: (String) -> Unit,
+    forCheckout: Boolean = false
+) {
+    var crearCuenta by rememberSaveable(forCheckout) { mutableStateOf(forCheckout) }
+    var nombre by rememberSaveable { mutableStateOf("") }
+    var apellido by rememberSaveable { mutableStateOf("") }
     var usuario by rememberSaveable { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
     var mostrarContrasena by remember { mutableStateOf(false) }
@@ -84,6 +73,12 @@ fun AuthScreen(onBack: () -> Unit) {
         unfocusedLabelColor = Texto,
         cursorColor = Vino
     )
+
+    val datosCompletos = if (crearCuenta) {
+        nombre.isNotBlank() && apellido.isNotBlank()
+    } else {
+        usuario.isNotBlank() && contrasena.isNotBlank()
+    }
 
     Column(
         modifier = Modifier
@@ -150,75 +145,121 @@ fun AuthScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "Iniciar sesión",
+                text = when {
+                    crearCuenta && forCheckout -> "Crea tu cuenta para comprar"
+                    crearCuenta -> "Crea tu cuenta"
+                    forCheckout -> "Ingresa para completar tu compra"
+                    else -> "Mi cuenta"
+                },
                 color = Vino,
                 fontFamily = FontFamily.Serif,
                 fontSize = 34.sp,
                 lineHeight = 40.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 6.dp)
+                fontWeight = FontWeight.SemiBold
             )
 
-            OutlinedTextField(
-                value = usuario,
-                onValueChange = { usuario = it },
-                label = { Text("Usuario") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !cargando,
-                shape = formaCampo,
-                colors = coloresCampo
-            )
+            if (crearCuenta) {
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = { nombre = it },
+                    label = { Text("Nombre") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !cargando,
+                    shape = formaCampo,
+                    colors = coloresCampo
+                )
 
-            OutlinedTextField(
-                value = contrasena,
-                onValueChange = { contrasena = it },
-                label = { Text("Contraseña") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !cargando,
-                shape = formaCampo,
-                colors = coloresCampo,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password
-                ),
-                visualTransformation = if (mostrarContrasena) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                trailingIcon = {
-                    IconButton(
-                        onClick = { mostrarContrasena = !mostrarContrasena },
-                        modifier = Modifier.semantics {
-                            contentDescription = if (mostrarContrasena) {
-                                "Ocultar contraseña"
-                            } else {
-                                "Mostrar contraseña"
+                OutlinedTextField(
+                    value = apellido,
+                    onValueChange = { apellido = it },
+                    label = { Text("Apellido") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !cargando,
+                    shape = formaCampo,
+                    colors = coloresCampo
+                )
+
+                Text(
+                    text = "Registro de demostración.",
+                    color = Texto,
+                    fontSize = 13.sp
+                )
+            } else {
+                OutlinedTextField(
+                    value = usuario,
+                    onValueChange = { usuario = it },
+                    label = { Text("Usuario") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !cargando,
+                    shape = formaCampo,
+                    colors = coloresCampo
+                )
+
+                OutlinedTextField(
+                    value = contrasena,
+                    onValueChange = { contrasena = it },
+                    label = { Text("Contraseña") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !cargando,
+                    shape = formaCampo,
+                    colors = coloresCampo,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password
+                    ),
+                    visualTransformation = if (mostrarContrasena) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { mostrarContrasena = !mostrarContrasena },
+                            modifier = Modifier.semantics {
+                                contentDescription = if (mostrarContrasena) {
+                                    "Ocultar contraseña"
+                                } else {
+                                    "Mostrar contraseña"
+                                }
                             }
+                        ) {
+                            IconoOjo(visible = mostrarContrasena)
                         }
-                    ) {
-                        IconoOjo(visible = mostrarContrasena)
                     }
-                }
-            )
+                )
+            }
 
             Button(
                 onClick = {
-                    val solicitud = LoginRequest(usuario.trim(), contrasena)
+                    val registrando = crearCuenta
                     focus.clearFocus()
                     mensaje = ""
                     cargando = true
 
                     scope.launch {
                         try {
-                            val respuesta = ApiClient.auth.login(solicitud)
-                            mensaje = "¡Hola, ${respuesta.firstName}!"
+                            val nombreMostrado = if (registrando) {
+                                val respuesta = ApiClient.auth.register(
+                                    RegisterRequest(nombre.trim(), apellido.trim())
+                                )
+                                "${respuesta.firstName} ${respuesta.lastName}"
+                            } else {
+                                val respuesta = ApiClient.auth.login(
+                                    LoginRequest(usuario.trim(), contrasena)
+                                )
+                                respuesta.firstName
+                            }
+
                             contrasena = ""
                             mostrarContrasena = false
+                            onSignedIn(nombreMostrado)
                         } catch (error: HttpException) {
-                            mensaje = when (error.code()) {
-                                400, 401 -> "Revisa tu usuario y contraseña."
+                            mensaje = when {
+                                registrando -> "No se pudo crear la cuenta. Intenta de nuevo."
+                                error.code() in listOf(400, 401) -> "Revisa tu usuario y contraseña."
                                 else -> "No se pudo iniciar sesión. Intenta de nuevo."
                             }
                         } catch (_: IOException) {
@@ -230,11 +271,8 @@ fun AuthScreen(onBack: () -> Unit) {
                         }
                     }
                 },
-                enabled = !cargando && usuario.isNotBlank() && contrasena.isNotBlank(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-                    .heightIn(min = 52.dp),
+                enabled = !cargando && datosCompletos,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Vino,
@@ -244,9 +282,32 @@ fun AuthScreen(onBack: () -> Unit) {
                 )
             ) {
                 Text(
-                    text = if (cargando) "Ingresando…" else "Ingresar",
+                    text = when {
+                        cargando && crearCuenta -> "Creando cuenta…"
+                        cargando -> "Ingresando…"
+                        crearCuenta && forCheckout -> "Crear cuenta y continuar"
+                        crearCuenta -> "Crear cuenta"
+                        forCheckout -> "Ingresar y continuar"
+                        else -> "Ingresar"
+                    },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            TextButton(
+                onClick = {
+                    crearCuenta = !crearCuenta
+                    contrasena = ""
+                    mostrarContrasena = false
+                    mensaje = ""
+                },
+                enabled = !cargando,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(
+                    text = if (crearCuenta) "Ya tengo cuenta" else "Crear cuenta",
+                    color = Vino
                 )
             }
 

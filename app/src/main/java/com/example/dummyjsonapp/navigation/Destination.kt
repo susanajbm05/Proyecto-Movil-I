@@ -4,11 +4,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface Destination {
+
+    @Serializable
+    data object Checkout : Destination
+
     @Serializable
     data object Home : Destination
 
     @Serializable
-    data object Auth : Destination
+    data class Auth(val forCheckout: Boolean = false) : Destination
     @Serializable
     data object Posts : Destination
 
@@ -36,6 +40,10 @@ sealed interface Destination {
     @Serializable
     data object Products : Destination
 
+    @Serializable
+    data object OrderConfirmed : Destination
+    @Serializable
+    data class ProductDetail(val productId: Int) : Destination
     @Serializable
     data object Carts : Destination
     @Serializable

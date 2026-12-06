@@ -20,8 +20,6 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun HomeScreen(
-    onOpenComments: () -> Unit,
-    onOpenAuth: () -> Unit,
     onOpenPosts: () -> Unit,
     onOpenRecipes: () -> Unit,
     onOpenQuotes: () -> Unit,
@@ -63,39 +61,17 @@ fun HomeScreen(
             )
 
             AccesoInicio(
-                titulo = "Carrito",
-                descripcion = "Revisa los productos que agregaste",
-                fondo = Color.White,
-                onClick = onOpenCart
-            )
-
-
-            AccesoInicio(
-                titulo = "Iniciar sesión",
-                descripcion = "Entra con tu cuenta de DummyJSON",
-                fondo = Color(0xFFF5E1E6),
-                onClick = onOpenAuth
-            )
-
-            AccesoInicio(
-                titulo = "Comentarios",
-                descripcion = "Consulta comentarios y búscalos por publicación",
-                fondo = Color.White,
-                onClick = onOpenComments
-            )
-
-            AccesoInicio(
-                titulo = "Publicaciones",
-                descripcion = "Explora las publicaciones",
-                fondo = Color.White,
-                onClick = onOpenPosts
-            )
-
-            AccesoInicio(
-                titulo = "Recetas",
-                descripcion = "Consulta recetas e ingredientes",
+                titulo = "Guías de belleza",
+                descripcion = "Aprende a usar los productos del catálogo",
                 fondo = Color.White,
                 onClick = onOpenRecipes
+            )
+
+            AccesoInicio(
+                titulo = "Novedades",
+                descripcion = "Descubre los productos destacados de la tienda",
+                fondo = Color.White,
+                onClick = onOpenPosts
             )
 
             AccesoInicio(
