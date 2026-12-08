@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -92,7 +93,7 @@ fun AuthScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "DummyJSON",
+                text = stringResource(R.string.app_name),
                 color = Vino,
                 fontFamily = FontFamily.Serif,
                 fontSize = 25.sp,
@@ -180,12 +181,6 @@ fun AuthScreen(
                     shape = formaCampo,
                     colors = coloresCampo
                 )
-
-                Text(
-                    text = "Registro de demostración.",
-                    color = Texto,
-                    fontSize = 13.sp
-                )
             } else {
                 OutlinedTextField(
                     value = usuario,
@@ -197,40 +192,41 @@ fun AuthScreen(
                     shape = formaCampo,
                     colors = coloresCampo
                 )
-
-                OutlinedTextField(
-                    value = contrasena,
-                    onValueChange = { contrasena = it },
-                    label = { Text("Contraseña") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    enabled = !cargando,
-                    shape = formaCampo,
-                    colors = coloresCampo,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password
-                    ),
-                    visualTransformation = if (mostrarContrasena) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = { mostrarContrasena = !mostrarContrasena },
-                            modifier = Modifier.semantics {
-                                contentDescription = if (mostrarContrasena) {
-                                    "Ocultar contraseña"
-                                } else {
-                                    "Mostrar contraseña"
-                                }
-                            }
-                        ) {
-                            IconoOjo(visible = mostrarContrasena)
-                        }
-                    }
-                )
             }
+
+            OutlinedTextField(
+                value = contrasena,
+                onValueChange = { contrasena = it },
+                label = { Text("Contraseña") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !cargando,
+                shape = formaCampo,
+                colors = coloresCampo,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password
+                ),
+                visualTransformation = if (mostrarContrasena) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { mostrarContrasena = !mostrarContrasena },
+                        modifier = Modifier.semantics {
+                            contentDescription = if (mostrarContrasena) {
+                                "Ocultar contraseña"
+                            } else {
+                                "Mostrar contraseña"
+                            }
+                        }
+                    ) {
+                        IconoOjo(visible = mostrarContrasena)
+                    }
+                }
+            )
+
 
             Button(
                 onClick = {
@@ -259,14 +255,10 @@ fun AuthScreen(
                             contrasena = ""
                             mostrarContrasena = false
                             onSignedIn(nombreMostrado, usuarioId)
-                        } catch (error: HttpException) {
-                            mensaje = when {
-                                registrando -> "No se pudo crear la cuenta. Intenta de nuevo."
-                                error.code() in listOf(400, 401) -> "Revisa tu usuario y contraseña."
-                                else -> "No se pudo iniciar sesión. Intenta de nuevo."
-                            }
-                        } catch (_: IOException) {
-                            mensaje = "No se pudo conectar. Revisa tu conexión."
+                        } catch (error: IOException) {
+                            val tipo = error.cause?.javaClass?.simpleName
+                                ?: error.javaClass.simpleName
+                            mensaje = "Error de conexión ($tipo)."
                         } catch (_: SerializationException) {
                             mensaje = "La API devolvió una respuesta inesperada."
                         } finally {

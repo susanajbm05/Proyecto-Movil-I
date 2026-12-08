@@ -45,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
 import com.example.dummyjsonapp.ui.screens.UsersScreen
+import com.example.dummyjsonapp.ui.screens.PedidoConfirmadoScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -233,24 +234,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable<Destination.OrderConfirmed> {
             BeautyShopTheme {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = "Pedido confirmado",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Button(onClick = {
+                PedidoConfirmadoScreen(
+                    onVolverAlCatalogo = {
                         navController.navigate(Destination.Products) {
                             popUpTo(navController.graph.startDestinationId)
                             launchSingleTop = true
                         }
-                    }) {
-                        Text("Volver al catálogo")
                     }
-                }
+                )
             }
         }
 

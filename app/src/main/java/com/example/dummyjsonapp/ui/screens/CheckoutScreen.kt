@@ -10,9 +10,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,6 +22,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.dummyjsonapp.ui.theme.CreamBackground
 
@@ -54,7 +57,6 @@ fun CheckoutScreen(
     var codigo by remember { mutableStateOf("") }
 
     var error by remember { mutableStateOf<String?>(null) }
-    var confirmado by rememberSaveable { mutableStateOf(false) }
 
     val subtotal = items.sumOf { it.price * it.quantity }
     val envio = if (items.isEmpty() || subtotal >= 40.0) 0.0 else 4.50
@@ -69,7 +71,9 @@ fun CheckoutScreen(
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Volver al carrito") }
+        TextButton(onClick = onBack) {
+            Text("← Volver al carrito")
+        }
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -82,18 +86,13 @@ fun CheckoutScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = if (confirmado) "Pedido confirmado" else "Completa tu pedido",
+                    text = "Completa tu pedido",
                     fontFamily = FontFamily.Serif,
                     style = MaterialTheme.typography.headlineMedium
                 )
-                Text(
-                    if (confirmado) "¡Gracias por tu compra!"
-                    else "Agrega tus datos de entrega y elige cómo quieres pagar."
-                )
+                Text("Agrega tus datos de entrega y elige cómo quieres pagar.")
             }
         }
-
-        if (confirmado) return@Column
 
         SeccionPedido("Datos de entrega") {
             CampoPedido("Nombre completo", nombre, { nombre = it })
@@ -224,7 +223,7 @@ fun CheckoutScreen(
                 error = when {
                     nombre.isBlank() -> "Escribe el nombre de quien recibirá el pedido."
                     correo.isBlank() -> "Ingresa tu correo electrónico."
-                    !android.util.Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches() ->
+                    !Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches() ->
                         "Escribe un correo válido."
                     telefono.count(Char::isDigit) !in 8..15 ->
                         "Escribe un teléfono de 8 a 15 dígitos."
@@ -248,7 +247,6 @@ fun CheckoutScreen(
                     numero = ""
                     vencimiento = ""
                     codigo = ""
-                    confirmado = true
                     onConfirm()
                 }
             },
@@ -302,7 +300,10 @@ private fun CampoPedido(
         value = valor,
         onValueChange = alCambiar,
         label = { Text(etiqueta) },
-        keyboardOptions = KeyboardOptions(keyboardType = tipo),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = tipo,
+            hintLocales = if (tipo == KeyboardType.Text) LocaleList("es-HN,es") else null
+        ),
         visualTransformation = if (ocultar) {
             PasswordVisualTransformation()
         } else {
@@ -316,3 +317,83 @@ private fun CampoPedido(
 
 private fun dinero(valor: Double): String = "$" +
         String.format("%.2f", valor)
+
+@Composable
+fun PedidoConfirmadoScreen(onVolverAlCatalogo: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(VinoPedido)
+            .safeDrawingPadding()
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+        ) {
+            val alturaDisponible = maxHeight
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = alturaDisponible)
+                    .padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(
+                    16.dp,
+                    Alignment.CenterVertically
+                )
+            ) {
+                Surface(
+                    modifier = Modifier.size(96.dp),
+                    shape = RoundedCornerShape(30.dp),
+                    color = RosaPedido
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = VinoPedido,
+                            modifier = Modifier.size(46.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = "Pedido confirmado",
+                    color = CreamBackground,
+                    fontFamily = FontFamily.Serif,
+                    style = MaterialTheme.typography.headlineLarge,
+                    textAlign = TextAlign.Center
+                )
+
+                Text(
+                    text = "¡Gracias por tu pedido!",
+                    color = RosaPedido,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        Button(
+            onClick = onVolverAlCatalogo,
+            modifier = Modifier
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .heightIn(min = 54.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = CreamBackground,
+                contentColor = VinoPedido
+            )
+        ) {
+            Text("Volver al catálogo")
+        }
+    }
+}

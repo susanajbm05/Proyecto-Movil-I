@@ -50,7 +50,7 @@ fun HomeScreen(
         ) {
             Column {
                 Text(
-                    text = "BEAUTY SHOP",
+                    text = "LALALOPSIES STORE",
                     color = Vino,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -76,15 +76,15 @@ fun HomeScreen(
 
             Surface(
                 modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                color = Vino
+                shape = RoundedCornerShape(14.dp),
+                color = RosaSuave
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.ShoppingBag,
                         contentDescription = "Tienda",
-                        tint = Dorado,
-                        modifier = Modifier.size(23.dp)
+                        tint = Vino,
+                        modifier = Modifier.size(25.dp)
                     )
                 }
             }
@@ -169,7 +169,7 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "BEAUTY SHOP",
+            text = "LALALOPSIES STORE",
             modifier = Modifier.fillMaxWidth(),
             color = TextoSecundario,
             fontSize = 11.sp,
