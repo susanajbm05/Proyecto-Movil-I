@@ -12,7 +12,13 @@ data class LoginRequest(
 
 @Serializable
 data class LoginResponse(
-    val firstName: String
+    val id: Int = 0,
+    val username: String = "",
+    val email: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
+    val gender: String = "",
+    val image: String = ""
 )
 
 @Serializable
