@@ -47,10 +47,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.navigation:navigation-compose:2.10.2") //nuevo
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")//nuevo
-
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
     implementation(
         "com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0"
     )
@@ -59,7 +60,7 @@ dependencies {
         "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4"
     )
 
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -68,4 +69,5 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
 }

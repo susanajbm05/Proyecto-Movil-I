@@ -49,7 +49,7 @@ private val Texto = Color(0xFF34272B)
 @Composable
 fun AuthScreen(
     onBack: () -> Unit,
-    onSignedIn: (String) -> Unit,
+    onSignedIn: (String, Int?) -> Unit,
     forCheckout: Boolean = false
 ) {
     var crearCuenta by rememberSaveable(forCheckout) { mutableStateOf(forCheckout) }
@@ -241,6 +241,8 @@ fun AuthScreen(
 
                     scope.launch {
                         try {
+                            var usuarioId: Int? = null
+
                             val nombreMostrado = if (registrando) {
                                 val respuesta = ApiClient.auth.register(
                                     RegisterRequest(nombre.trim(), apellido.trim())
@@ -250,12 +252,13 @@ fun AuthScreen(
                                 val respuesta = ApiClient.auth.login(
                                     LoginRequest(usuario.trim(), contrasena)
                                 )
-                                respuesta.firstName
+                                usuarioId = respuesta.id
+                                "${respuesta.firstName} ${respuesta.lastName}"
                             }
 
                             contrasena = ""
                             mostrarContrasena = false
-                            onSignedIn(nombreMostrado)
+                            onSignedIn(nombreMostrado, usuarioId)
                         } catch (error: HttpException) {
                             mensaje = when {
                                 registrando -> "No se pudo crear la cuenta. Intenta de nuevo."

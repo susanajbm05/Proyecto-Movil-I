@@ -28,4 +28,7 @@ object ApiClient {
     val recipes: RecipesService by lazy {
         retrofit.create(RecipesService::class.java)
     }
+    val users: UsersService by lazy {
+        retrofit.create(UsersService::class.java)
+    }
 }

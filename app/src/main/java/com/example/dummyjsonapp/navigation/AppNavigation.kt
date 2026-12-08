@@ -44,6 +44,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
+import com.example.dummyjsonapp.ui.screens.UsersScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -51,6 +52,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     var cartItems by remember { mutableStateOf<List<CartItemUi>>(emptyList()) }
     val cartCount = cartItems.sumOf { it.quantity }
     var customerName by rememberSaveable { mutableStateOf<String?>(null) }
+    var customerId by rememberSaveable { mutableStateOf<Int?>(null) }
 
 
     fun addToCart(product: BeautyProductItem) {
@@ -96,7 +98,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     cartCount = cartCount,
                     onBack = { navController.popBackStack() },
                     onOpenCart = { navController.navigate(Destination.Carts) },
-                    onOpenAccount = { navController.navigate(Destination.Auth()) },
+                    onOpenAccount = {
+                        if ((customerId ?: 0) > 0) {
+                            navController.navigate(Destination.Users)
+                        } else {
+                            navController.navigate(Destination.Auth())
+                        }
+                    },
                     onOpenDetail = { id -> navController.navigate(Destination.ProductDetail(id)) },
                     onAddToCart = { product ->
                         val existing = cartItems.find { it.id == product.id }
@@ -166,6 +174,24 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
         }
+        composable<Destination.Users> {
+            BeautyShopTheme {
+                UsersScreen(
+                    userId = customerId,
+                    onBack = { navController.popBackStack() },
+                    onLogout = {
+                        customerName = null
+                        customerId = null
+
+                        navController.navigate(Destination.Auth()) {
+                            popUpTo<Destination.Users> {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
+        }
 
         composable<Destination.Auth> { entry ->
             val route = entry.toRoute<Destination.Auth>()
@@ -173,12 +199,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             AuthScreen(
                 onBack = { navController.popBackStack() },
                 forCheckout = route.forCheckout,
-                onSignedIn = { name ->
+                onSignedIn = { name, id ->
                     customerName = name
+                    customerId = id
                     navController.popBackStack()
 
                     if (route.forCheckout) {
                         navController.navigate(Destination.Checkout)
+                    } else {
+                        navController.navigate(Destination.Users)
                     }
                 }
             )
